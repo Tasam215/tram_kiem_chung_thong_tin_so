@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trạm Kiểm Chứng & Đánh Giá Chất Lượng Thông Tin Số - Tin học 9</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #dbeafe;
+      --secondary: #0f766e;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --success: #15803d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.55; padding-bottom: 40px; }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0284c7 100%);
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    header h1 { font-size: 1.6rem; margin-bottom: 4px; }
+    header p { font-size: 0.94rem; opacity: 0.92; }
+
+    .container { max-width: 1140px; margin: 20px auto; padding: 0 16px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      background: var(--card);
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn:hover { background: #f8fafc; color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(29,78,216,0.3); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .lab-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
+    @media (max-width: 880px) { .lab-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    .card h2 {
+      font-size: 1.14rem;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    /* Case selector */
+    .case-switcher { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .case-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+      color: #1e40af;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .case-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Browser Simulator */
+    .browser-window {
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .browser-top {
+      background: #e2e8f0;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .dots { display: flex; gap: 5px; }
+    .dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .url-field {
+      flex: 1;
+      background: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 0.86rem;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .web-content { padding: 18px; }
+    .meta-row { font-size: 0.84rem; color: #64748b; margin-bottom: 8px; }
+    .web-title { font-size: 1.16rem; font-weight: 700; color: #0f172a; margin-bottom: 10px; }
+    .web-text { font-size: 0.94rem; color: #1e293b; }
+
+    .hotspot {
+      background: #fef9c3;
+      border-bottom: 2px dashed #ca8a04;
+      padding: 1px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .hotspot:hover { background: #fde047; }
+    .hotspot.selected { background: #bfdbfe; border-bottom: 2px solid #1d4ed8; font-weight: 600; }
+    .hotspot.verified { background: #fee2e2; border-bottom: 2px solid #dc2626; color: #991b1b; font-weight: 700; }
+
+    /* Inspection Panel */
+    .inspect-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .criteria-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .crit-btn {
+      padding: 9px 10px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    .crit-btn:hover { border-color: var(--primary); background: #eff6ff; }
+
+    .log-list { list-style: none; margin-top: 10px; }
+    .log-list li {
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+      font-size: 0.89rem;
+      margin-bottom: 8px;
+    }
+
+    /* Tab 2: Source Evaluation Matrix */
+    .source-table { width: 100%; border-collapse: collapse; font-size: 0.91rem; margin-top: 10px; }
+    .source-table th, .source-table td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
+    .source-table th { background: #eff6ff; color: #1e3a8a; }
+    .bar-bg { width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+
+    /* Tab 3: AI Error & Quiz */
+    .ai-case { border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-bottom: 16px; background: #f8fafc; }
+    .step-option { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; cursor: pointer; }
+    .step-option:hover { background: #eff6ff; border-color: #93c5fd; }
+    .feedback { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; display: none; }
+    .feedback.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .feedback.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .btn-primary { padding: 9px 16px; border: none; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .quiz-item { border-bottom: 1px solid #e2e8f0; padding: 12px 0; }
+    .quiz-opts label { display: block; margin: 4px 0; cursor: pointer; }
+    .score-banner { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; padding: 14px; border-radius: 10px; margin-top: 14px; font-weight: 700; display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">HỌC LIỆU SỐ TIN HỌC 9 • CHỦ ĐỀ 2: ĐÁNH GIÁ CHẤT LƯỢNG THÔNG TIN</div>
+  <h1>Phòng Thí Nghiệm Kiểm Chứng &amp; Đánh Giá Thông Tin Số</h1>
+  <p>Thực hành phân tích nguồn tin theo 4 tiêu chí: Tính mới • Tính chính xác • Tính đầy đủ • Tính sử dụng được</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab1', this)">
+      🔍 Khu 1: Điều tra 3 Hồ sơ nguồn tin số
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab2', this)">
+      ⚖️ Khu 2: Xếp hạng &amp; Đối chiếu độ tin cậy
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab3', this)">
+      🕵️ Khu 3: Bắt lỗi trích dẫn AI &amp; Luyện tập
+    </button>
+  </div>
+
+  <!-- TAB 1: 3 CASE INVESTIGATIONS -->
+  <div id="tab1" class="tab-panel active">
+    <div class="lab-grid">
+      <div class="card">
+        <h2>Trình duyệt giả lập &amp; Kính lúp kiểm chứng</h2>
+        <div class="case-switcher">
+          <button class="case-pill active" onclick="loadCase(0, this)">Hồ sơ 1: Lịch thi vào lớp 10</button>
+          <button class="case-pill" onclick="loadCase(1, this)">Hồ sơ 2: Thuốc tăng trí nhớ</button>
+          <button class="case-pill" onclick="loadCase(2, this)">Hồ sơ 3: Số liệu dự án KHKT</button>
+        </div>
+
+        <div class="browser-window" id="browserContainer"></div>
+        <p style="font-size: 0.86rem; color: var(--muted); margin-top: 10px;">
+          💡 <b>Hướng dẫn:</b> Bấm vào các cụm từ được tô nền vàng nhạt trong trang web trên để đưa vào kính lúp kiểm tra tiêu chí vi phạm.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Bảng phân tích 4 tiêu chí chất lượng thông tin</h2>
+        <div class="inspect-box" id="inspectorPanel">
+          <p style="font-size: 0.92rem; color: var(--muted);">
+            👈 Hãy bấm chọn một chi tiết đáng ngờ ở trang web bên trái để bắt đầu giám định.
+          </p>
+        </div>
+        <div id="inspectFeedback" class="feedback"></div>
+
+        <h3 style="font-size: 0.98rem; margin-top: 14px; color: var(--primary-dark);">
+          Hồ sơ đã giám định (<span id="verifiedCount">0</span>/3 chi tiết trong bài này):
+        </h3>
+        <ul class="log-list" id="verifiedList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: SOURCE CREDIBILITY MATRIX -->
+  <div id="tab2" class="tab-panel">
+    <div class="card">
+      <h2>Thẩm định nguồn tài liệu cho Dự án Khoa học Kĩ thuật (KHKT)</h2>
+      <p style="font-size: 0.93rem; color: var(--muted); margin-bottom: 12px;">
+        Nhóm học sinh lớp 9 đang tìm số liệu về <i>"Lượng mưa trung bình và mức độ ngập úng tại Hải Phòng giai đoạn 2020–2026"</i>. Em hãy chấm điểm (1 đến 5) cho từng nguồn dựa trên 4 tiêu chí để xem nguồn nào đạt chuẩn trích dẫn khoa học:
+      </p>
+
+      <div style="overflow-x: auto;">
+        <table class="source-table">
+          <thead>
+            <tr>
+              <th style="width: 34%;">Mô tả nguồn thông tin</th>
+              <th>Tính mới (1–5)</th>
+              <th>Tính chính xác (1–5)</th>
+              <th>Tính đầy đủ (1–5)</th>
+              <th>Tính sử dụng được (1–5)</th>
+              <th style="width: 22%;">Đánh giá tổng hợp</th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: AI ERROR & QUIZ -->
+  <div id="tab3" class="tab-panel">
+    <div class="card" style="margin-bottom: 20px;">
+      <h2>Phần 1: Thử thách "Bắt lỗi AI khi tìm kiếm &amp; tổng hợp thông tin"</h2>
+      <p style="font-size: 0.93rem; color: var(--muted); margin-bottom: 14px;">
+        Khi sử dụng công cụ AI để tra cứu tài liệu học tập, người dùng rất dễ gặp phải lỗi thông tin. Em hãy <b>chỉ ra sai sót</b> trong các tình huống sau:
+      </p>
+
+      <div class="ai-case">
+        <h3>Tình huống 1: Học sinh hỏi AI "Hãy liệt kê 3 bài báo khoa học về cảm biến cảnh báo lũ ở Việt Nam năm 2025 kèm đường link" và chép thẳng vào báo cáo mà không mở kiểm tra</h3>
+        <label class="step-option"><input type="radio" name="ai1" value="A"> A. AI có thể tạo ra hiện tượng "ảo giác thông tin" (Hallucination) — tự bịa tên tác giả hoặc đường link không có thật; người học bắt buộc phải kiểm chứng lại nguồn gốc.</label>
+        <label class="step-option"><input type="radio" name="ai1" value="B"> B. Thông tin do AI trả về luôn đúng 100% nên không cần đối chiếu với nguồn gốc.</label>
+        <label class="step-option"><input type="radio" name="ai1" value="C"> C. Chỉ cần kiểm tra lỗi chính tả của đường link là đủ.</label>
+        <button class="btn-primary" style="margin-top:8px;" onclick="checkAICase(1, 'A', 'Chính xác! Kiểm chứng nguồn gốc (tác giả, cơ quan xuất bản, đường dẫn thực tế) là nguyên tắc bắt buộc khi khai thác thông tin từ AI.')">Kiểm tra bắt lỗi</button>
+        <div id="aiFeedback1" class="feedback"></div>
+      </div>
+
+      <div class="ai-case">
+        <h3>Tình huống 2: Một bài viết hướng dẫn cách phòng tránh dịch bệnh chỉ nêu tên bệnh mà không ghi rõ triệu chứng, cách lây truyền hay biện pháp xử lí cụ thể</h3>
+        <label class="step-option"><input type="radio" name="ai2" value="A"> A. Bài viết vi phạm <b>Tính đầy đủ</b> của thông tin, khiến người đọc không đủ dữ kiện để áp dụng giải quyết vấn đề.</label>
+        <label class="step-option"><input type="radio" name="ai2" value="B"> B. Bài viết vi phạm <b>Tính bảo mật</b> của hệ thống mạng.</label>
+        <label class="step-option"><input type="radio" name="ai2" value="C"> C. Bài viết hoàn toàn đạt chuẩn vì ngắn gọn.</label>
+        <button class="btn-primary" style="margin-top:8px;" onclick="checkAICase(2, 'A', 'Chính xác! Thông tin thiếu các khía cạnh cốt lõi để giải quyết vấn đề là biểu hiện của việc không đảm bảo Tính đầy đủ.')">Kiểm tra bắt lỗi</button>
+        <div id="aiFeedback2" class="feedback"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Phần 2: Luyện tập tổng hợp Chủ đề 2 – Tin học 9 (Tự chấm điểm)</h2>
+
+      <div class="quiz-item">
+        <p style="font-weight:600; margin-bottom:6px;">Câu 1 (Trắc nghiệm): Bốn tiêu chí cơ bản để đánh giá chất lượng thông tin trong giải quyết vấn đề gồm:</p>
+        <div class="quiz-opts">
+          <label><input type="radio" name="q1" value="A"> A. Tính mới, tính chính xác, tính đầy đủ, tính sử dụng được</label>
+          <label><input type="radio" name="q1" value="B"> B. Tính thẩm mĩ, tính giải trí, tính ngắn gọn, tính lan truyền</label>
+          <label><input type="radio" name="q1" value="C"> C. Tính bảo mật, tính công khai, tính miễn phí, tính tốc độ</label>
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <p style="font-weight:600; margin-bottom:6px;">Câu 2 (Trắc nghiệm): Một tệp dữ liệu thống kê dân số được tải về nhưng bị lỗi phông chữ không thể đọc được nội dung. Tệp thông tin này không đảm bảo tiêu chí nào?</p>
+        <div class="quiz-opts">
+          <label><input type="radio" name="q2" value="A"> A. Tính mới</label>
+          <label><input type="radio" name="q2" value="B"> B. Tính sử dụng được</label>
+          <label><input type="radio" name="q2" value="C"> C. Tính bảo mật</label>
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <p style="font-weight:600; margin-bottom:6px;">Câu 3 (Đúng / Sai): Một bài viết có rất nhiều lượt thích (like) và chia sẻ trên mạng xã hội thì chắc chắn đảm bảo tính chính xác.</p>
+        <div class="quiz-opts">
+          <label><input type="radio" name="q3" value="D"> Đúng</label>
+          <label><input type="radio" name="q3" value="S"> Sai</label>
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <p style="font-weight:600; margin-bottom:6px;">Câu 4 (Trả lời ngắn): Tên miền chính thức của các cơ quan quản lí nhà nước Việt Nam (như Bộ GD&amp;ĐT, UBND thành phố) thường có phần đuôi mở rộng là gì? (Nhập chuỗi kí tự, ví dụ: .com)</p>
+        <input type="text" id="q4Input" placeholder="Nhập đuôi tên miền..." style="padding:8px 10px; border:1.5px solid #94a3b8; border-radius:8px; width:160px;" />
+      </div>
+
+      <button class="btn-primary" style="margin-top: 14px;" onclick="gradeQuiz()">Nộp bài &amp; Xem điểm</button>
+      <div id="quizScoreBanner" class="score-banner"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ================= TAB SWITCHING ================= */
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* ================= TAB 1: 3 INVESTIGATION CASES ================= */
+  const casesData = [
+    {
+      url: 'http://tin-tuc-giao-duc-24h.xyz/lich-thi-lop-10',
+      meta: 'Đăng ngày: 15/04/2018 • Nguồn: Tổng hợp ẩn danh',
+      title: 'KHẨN: Thay đổi môn thi thứ 3 vào lớp 10 THPT trên toàn quốc',
+      bodyHTML: `
+        Theo một bài đăng lan truyền trên nhóm mạng xã hội, học sinh lớp 9 năm nay sẽ thi thêm 2 môn tự chọn. 
+        <span class="hotspot" onclick="selectClue(0)">Trang web sử dụng tên miền .xyz giả mạo thông báo chính thức của Sở GD&ĐT</span>. 
+        Ngoài ra, <span class="hotspot" onclick="selectClue(1)">bài viết được đăng từ năm 2018</span> nhưng lại bị chia sẻ lại gây hoang mang. 
+        Cuối bài <span class="hotspot" onclick="selectClue(2)">không hề nêu rõ văn bản quyết định số bao nhiêu hay thời gian áp dụng cụ thể</span>.
+      `,
+      clues: [
+        {
+          snippet: 'Tên miền .xyz giả mạo cơ quan quản lí giáo dục',
+          correctCrit: 'accuracy',
+          explain: 'Vi phạm <b>Tính chính xác</b>: Nguồn tin không chính thống (trang chính thức của cơ quan nhà nước phải có đuôi <code>.gov.vn</code> hoặc <code>.edu.vn</code>).'
+        },
+        {
+          snippet: 'Bài viết đăng từ ngày 15/04/2018',
+          correctCrit: 'timeliness',
+          explain: 'Vi phạm <b>Tính mới (cập nhật)</b>: Quy chế tuyển sinh thay đổi theo từng năm học, thông tin từ năm 2018 đã lỗi thời.'
+        },
+        {
+          snippet: 'Thiếu số hiệu văn bản và thời gian áp dụng cụ thể',
+          correctCrit: 'completeness',
+          explain: 'Vi phạm <b>Tính đầy đủ</b>: Thiếu các căn cứ pháp lí và chi tiết cần thiết để người đọc xác minh và thực hiện.'
+        }
+      ]
+    },
+    {
+      url: 'https://shop-thao-duoc-sieu-tri-nho.vn/bai-viet',
+      meta: 'Đăng ngày: 10/11/2026 • Tác giả: Cửa hàng Sức khỏe Vàng',
+      title: 'Viên uống thảo dược giúp học sinh thuộc lòng 50 trang sách trong 10 phút',
+      bodyHTML: `
+        Sản phẩm độc quyền dành cho sĩ tử ôn thi! <span class="hotspot" onclick="selectClue(0)">Cam kết hiệu quả 100% chỉ sau 3 ngày sử dụng mà không cần ôn bài</span>. 
+        Bài viết <span class="hotspot" onclick="selectClue(1)">chỉ liệt kê lời khen từ các tài khoản ảo, giấu nhẹm thành phần hóa học và tác dụng phụ</span>. 
+        Hơn nữa, <span class="hotspot" onclick="selectClue(2)">toàn bộ bảng hướng dẫn liều dùng bị mờ nhòe, cắt xén không thể đọc được</span>.
+      `,
+      clues: [
+        {
+          snippet: 'Cam kết thuộc lòng 50 trang sách trong 10 phút không cần ôn bài',
+          correctCrit: 'accuracy',
+          explain: 'Vi phạm <b>Tính chính xác</b>: Tuyên bố phi khoa học, phóng đại công dụng nhằm mục đích bán hàng.'
+        },
+        {
+          snippet: 'Giấu thành phần thuốc và các cảnh báo tác dụng phụ',
+          correctCrit: 'completeness',
+          explain: 'Vi phạm <b>Tính đầy đủ</b>: Cung cấp thông tin phiến diện một chiều, che giấu rủi ro đối với sức khỏe người dùng.'
+        },
+        {
+          snippet: 'Bảng hướng dẫn liều dùng bị mờ nhòe không đọc được',
+          correctCrit: 'usability',
+          explain: 'Vi phạm <b>Tính sử dụng được</b>: Dữ liệu trình bày mờ lỗi khiến người tiếp nhận không thể khai thác sử dụng an toàn.'
+        }
+      ]
+    },
+    {
+      url: 'https://dien-dan-sinh-vien-cu.net/so-lieu-khi-hau-2012',
+      meta: 'Cập nhật lần cuối: Tháng 06/2012 • Định dạng tệp: .dat mã hóa lỗi',
+      title: 'Báo cáo lượng mưa và thủy triều khu vực ven biển Hải Phòng',
+      bodyHTML: `
+        Để làm dự án KHKT cảnh báo ngập lụt năm học 2026–2027, nhóm học sinh tìm thấy tệp dữ liệu này. 
+        Tuy nhiên, <span class="hotspot" onclick="selectClue(0)">số liệu đo đạc dừng lại từ năm 2012 (cách đây hơn 14 năm)</span>. 
+        Tệp đính kèm <span class="hotspot" onclick="selectClue(1)">bị lỗi định dạng font chữ và thiếu đơn vị đo (mm hay cm)</span>, đồng thời 
+        <span class="hotspot" onclick="selectClue(2)">chỉ ghi số liệu của 1 quận mà thiếu toàn bộ các khu vực trũng thấp khác</span>.
+      `,
+      clues: [
+        {
+          snippet: 'Số liệu đo đạc dừng lại từ năm 2012',
+          correctCrit: 'timeliness',
+          explain: 'Vi phạm <b>Tính mới (cập nhật)</b>: Dữ liệu khí tượng thủy văn cũ hơn 14 năm không phản ánh đúng tình hình biến đổi khí hậu hiện nay.'
+        },
+        {
+          snippet: 'Tệp bị lỗi font chữ và thiếu đơn vị đo lường',
+          correctCrit: 'usability',
+          explain: 'Vi phạm <b>Tính sử dụng được</b>: Dữ liệu lỗi định dạng và thiếu đơn vị khiến nhóm nghiên cứu không thể đưa vào tính toán.'
+        },
+        {
+          snippet: 'Thiếu số liệu của các khu vực trũng thấp liên quan',
+          correctCrit: 'completeness',
+          explain: 'Vi phạm <b>Tính đầy đủ</b>: Mẫu dữ liệu quá hẹp, chưa bao quát đủ phạm vi bài toán cần giải quyết.'
+        }
+      ]
+    }
+  ];
+
+  let currentCaseIdx = 0;
+  let activeClueIdx = null;
+  let verifiedSet = new Set();
+
+  function loadCase(idx, pillBtn) {
+    currentCaseIdx = idx;
+    activeClueIdx = null;
+    verifiedSet.clear();
+
+    document.querySelectorAll('.case-pill').forEach(p => p.classList.remove('active'));
+    if (pillBtn) pillBtn.classList.add('active');
+
+    const c = casesData[idx];
+    document.getElementById('browserContainer').innerHTML = `
+      <div class="browser-top">
+        <div class="dots"><span style="background:#ef4444;"></span><span style="background:#f59e0b;"></span><span style="background:#22c55e;"></span></div>
+        <div class="url-field">🔒 ${c.url}</div>
+      </div>
+      <div class="web-content">
+        <div class="meta-row">${c.meta}</div>
+        <div class="web-title">${c.title}</div>
+        <div class="web-text">${c.bodyHTML}</div>
+      </div>
+    `;
+
+    document.getElementById('inspectorPanel').innerHTML = '<p style="font-size:0.92rem; color:var(--muted);">👈 Hãy bấm chọn một cụm từ tô vàng trong trang web bên trái để giám định.</p>';
+    document.getElementById('inspectFeedback').style.display = 'none';
+    document.getElementById('verifiedCount').textContent = '0';
+    document.getElementById('verifiedList').innerHTML = '';
+  }
+
+  function selectClue(clueIdx) {
+    activeClueIdx = clueIdx;
+    const hotspots = document.querySelectorAll('.hotspot');
+    hotspots.forEach((el, i) => {
+      el.classList.remove('selected');
+      if (i === clueIdx) el.classList.add('selected');
+    });
+
+    const clue = casesData[currentCaseIdx].clues[clueIdx];
+    document.getElementById('inspectFeedback').style.display = 'none';
+    document.getElementById('inspectorPanel').innerHTML = `
+      <p style="font-size:0.88rem; color:#475569;">Chi tiết đang giám định:</p>
+      <p style="font-weight:700; color:#1e3a8a; margin:4px 0 10px;">"${clue.snippet}"</p>
+      <p style="font-size:0.9rem; font-weight:600;">Chi tiết này vi phạm tiêu chí nào sau đây?</p>
+      <div class="criteria-btns">
+        <button class="crit-btn" onclick="verifyCriterion('timeliness')">🕒 Tính mới (cập nhật)</button>
+        <button class="crit-btn" onclick="verifyCriterion('accuracy')">🎯 Tính chính xác</button>
+        <button class="crit-btn" onclick="verifyCriterion('completeness')">📋 Tính đầy đủ</button>
+        <button class="crit-btn" onclick="verifyCriterion('usability')">🛠️ Tính sử dụng được</button>
+      </div>
+    `;
+  }
+
+  function verifyCriterion(chosenCrit) {
+    if (activeClueIdx === null) return;
+    const clue = casesData[currentCaseIdx].clues[activeClueIdx];
+    const fb = document.getElementById('inspectFeedback');
+
+    if (chosenCrit === clue.correctCrit) {
+      fb.className = 'feedback ok';
+      fb.innerHTML = '✅ Chính xác! ' + clue.explain;
+
+      const hotspots = document.querySelectorAll('.hotspot');
+      hotspots[activeClueIdx].classList.remove('selected');
+      hotspots[activeClueIdx].classList.add('verified');
+
+      if (!verifiedSet.has(activeClueIdx)) {
+        verifiedSet.add(activeClueIdx);
+        document.getElementById('verifiedCount').textContent = verifiedSet.size;
+        const li = document.createElement('li');
+        li.innerHTML = clue.explain;
+        document.getElementById('verifiedList').appendChild(li);
+      }
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = '❌ Chưa đúng tiêu chí vi phạm chính của chi tiết này. Em hãy đọc kỹ lại nội dung và chọn tiêu chí khác nhé!';
+    }
+  }
+
+  /* ================= TAB 2: SOURCE CREDIBILITY MATRIX ================= */
+  const sourcesMatrix = [
+    {
+      title: 'Cổng thông tin Khí tượng Thủy văn Quốc gia (kttv.gov.vn) – Báo cáo năm 2026',
+      scores: [5, 5, 5, 5]
+    },
+    {
+      title: 'Bài đăng cá nhân trên mạng xã hội kể cảm nhận "năm nay mưa to hơn năm ngoái"',
+      scores: [4, 2, 1, 2]
+    },
+    {
+      title: 'Luận văn nghiên cứu thủy văn Hải Phòng xuất bản năm 2010 (file PDF rõ nét)',
+      scores: [1, 5, 4, 4]
+    },
+    {
+      title: 'Bảng số liệu tổng hợp năm 2026 nhưng bị lỗi font chữ và thiếu chú thích đơn vị',
+      scores: [5, 4, 3, 1]
+    }
+  ];
+
+  function renderMatrix() {
+    const tbody = document.getElementById('matrixBody');
+    tbody.innerHTML = '';
+    sourcesMatrix.forEach((src, rIdx) => {
+      const sum = src.scores.reduce((a, b) => a + b, 0);
+      const pct = Math.round((sum / 20) * 100);
+      let badge = sum >= 17 ? '<b style="color:#15803d;">Đạt chuẩn trích dẫn ✓</b>' :
+                  sum >= 12 ? '<b style="color:#d97706;">Cần bổ sung/xử lí thêm</b>' :
+                              '<b style="color:#dc2626;">Không nên dùng</b>';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:600;">${src.title}</td>${src.scores.map((val, cIdx) => `
+          <td style="text-align:center;">
+            <input type="number" min="1" max="5" value="${val}" style="width:52px; padding:4px; text-align:center; border:1px solid #94a3b8; border-radius:6px;"
+              onchange="updateMatrixScore(${rIdx}, ${cIdx}, this.value)" />
+          </td>
+        `).join('')}
+        <td>
+          <div><b>${sum}/20 điểm</b> (${pct}%)</div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${pct}\%; background:${sum >= 17 ? '#16a34a' : (sum >= 12 ? '#f59e0b' : '#dc2626')};"></div></div>
+          <div style="font-size:0.83rem; margin-top:4px;">${badge}</div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updateMatrixScore(rIdx, cIdx, val) {
+    const v = Math.max(1, Math.min(5, parseInt(val, 10) || 1));
+    sourcesMatrix[rIdx].scores[cIdx] = v;
+    renderMatrix();
+  }
+
+  /* ================= TAB 3: AI ERROR & QUIZ ================= */
+  function checkAICase(caseNum, correctVal, explanation) {
+    const selected = document.querySelector(`input[name="ai${caseNum}"]:checked`); const fb = document.getElementById(`aiFeedback${caseNum}`);
+    if (!selected) {
+      fb.className = 'feedback err';
+      fb.textContent = '⚠️ Em hãy chọn một phương án phân tích!';
+      return;
+    }
+    if (selected.value === correctVal) {
+      fb.className = 'feedback ok';
+      fb.textContent = '✅ ' + explanation;
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = '❌ Chưa chính xác. Em hãy đối chiếu lại với 4 tiêu chí đánh giá chất lượng thông tin nhé!';
+    }
+  }
+
+  function gradeQuiz() {
+    let score = 0;
+    const q1 = document.querySelector('input[name="q1"]:checked');
+    const q2 = document.querySelector('input[name="q2"]:checked');
+    const q3 = document.querySelector('input[name="q3"]:checked');
+    const q4 = document.getElementById('q4Input').value.trim().toLowerCase();
+
+    if (q1 && q1.value === 'A') score += 2.5;
+    if (q2 && q2.value === 'B') score += 2.5;
+    if (q3 && q3.value === 'S') score += 2.5;
+    if (q4 === '.gov.vn' || q4 === 'gov.vn') score += 2.5;
+
+    const banner = document.getElementById('quizScoreBanner');
+    banner.style.display = 'block';
+    banner.innerHTML = `📊 Kết quả luyện tập Chủ đề
